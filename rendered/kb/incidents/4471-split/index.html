@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>#4471 · what the reports show · support kb</title>
+<style>
+:root { --bg: #fbfaf7; --fg: #1d1d1b; --muted: #6b6a66; --line: #e3e0d8; --accent: #2f6f5e; --warn: #b4501f; --warn-bg: #fbeee6; --note-bg: #eef5f2; --mono: ui-monospace, 'Cascadia Code', Menlo, monospace; }
+@media (prefers-color-scheme: dark) { :root { --bg: #171716; --fg: #ecebe6; --muted: #9c9a93; --line: #34332f; --accent: #6fbfa6; --warn: #f0905d; --warn-bg: #3a2418; --note-bg: #1d2c27; } }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 system-ui, sans-serif; }
+.kb table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.92rem; }
+.kb th, .kb td { border-bottom: 1px solid var(--line); padding: 0.35rem 0.5rem; text-align: left; }
+.kb code { font-family: var(--mono); font-size: 0.88em; }
+.kb a { color: var(--accent); }
+.kb { max-width: 760px; margin: 0 auto; padding: 2rem 16px 4rem; }
+.crumb { font: 0.8rem var(--mono); text-decoration: none; color: var(--muted); }
+h1 { margin: 0.25rem 0 0.5rem; line-height: 1.2; }
+.meta { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; color: var(--muted); font-size: 0.85rem; margin: 0; }
+.status { border: 1px solid var(--line); border-radius: 99px; padding: 0 0.6rem; }
+.stale { color: var(--warn); font-weight: 600; }
+.banner { background: var(--warn-bg); color: var(--warn); padding: 0.6rem 1rem; border-radius: 6px; }
+footer { margin-top: 3rem; color: var(--muted); font-size: 0.8rem; border-top: 1px solid var(--line); padding-top: 1rem; }
+aside.callout { border-left: 4px solid var(--accent); padding: 0.5rem 1rem; margin: 1rem 0; background: var(--note-bg); }
+aside.callout.warn { border-color: var(--warn); background: var(--warn-bg); }
+.sum { font-size: 1.1rem; } .tags { color: var(--muted); font-size: 0.85em; } .none { color: var(--warn); font-weight: 600; }
+.stamp { margin: 2rem 0 0; font: 0.85rem var(--mono); color: var(--muted); } .stamp b { color: var(--accent); letter-spacing: 0.04em; }
+</style></head>
+<body><div class="kb">
+<header><a class="crumb" href="/kb">support desk · kb</a><h1>#4471 · what the reports show</h1>
+<p class="meta"><span>owner <b>kathanpatel565</b></span><span class="status open">open</span><span>reviewed 2026-12-12 · 1 days ago</span></p></header>
+
+<main>
+<p><a href="/kb/incidents/4471">#4471</a> is marked known: one bug, one fix queued. Its reports were merged on
+subject line (<a href="/kb/decisions/0001-dedupe-by-subject">decision 0001</a>), so nobody read the bodies.
+Read them, and place each one by its tenant, and the ticket holds more than one problem.</p>
+<aside class="callout warn"><p>The queued parser fix closes only the first row. The others need their own fix.</p></aside>
+<h2>What was merged</h2>
+<p class="sum"><strong>412</strong> reports merged into #4471
+  (15 more rows in the export are repeats of the same ids) · <strong>3</strong> problems</p>
+<table><thead><tr><th>problem</th><th>reports</th><th>intake tagged as</th><th>tenants</th><th>seen</th><th>ticket</th></tr></thead><tbody>
+<tr><td><code>parser</code></td><td>374</td><td class="tags">parser ×351 · hint ×23</td><td>11</td><td>2026-04-01 → 2026-10-04</td><td><a href="https://github.com/kathanpatel565/s01e03-what-it-shows/issues/1">#1</a></td></tr>
+<tr><td><code>hint</code></td><td>33</td><td class="tags">hint ×18 · parser ×15</td><td>3</td><td>2026-04-17 → 2026-09-22</td><td><a href="https://github.com/kathanpatel565/s01e03-what-it-shows/issues/2">#2</a></td></tr>
+<tr><td><code>day-shift</code></td><td>5</td><td class="tags">parser ×5</td><td>5</td><td>2026-04-02 → 2026-10-04</td><td><a href="https://github.com/kathanpatel565/s01e03-what-it-shows/issues/3">#3</a></td></tr>
+</tbody></table>
+<h2>The problems</h2>
+<p><strong><code>parser</code>: day and month swapped.</strong> The shared parser reads every date month first. Our tenants
+write the day first, so 7 April comes out as 4 July. It reaches the desk on every channel: app,
+email and form. This is what #4471 says it is.</p>
+<p><strong><code>hint</code>: the booking-v3 form asks for the wrong order.</strong> booking-v3 prints <code>MM/DD/YYYY</code> under its
+date field. People type what the hint tells them, month first, and the form reads it the tenant's
+way, day first. The body looks the same as a parser report, but it only comes through the form, only
+from tenants on booking-v3. Fixing the parser does not touch it; the hint has to change.</p>
+<p><strong><code>day-shift</code>: the date moves by one day.</strong> Not a month flipped: Tuesday shows as Monday, a client in
+Lisbon gets Tuesday and one in Toronto gets Monday, every booking in June is a day off, an invite
+arrives before the booking was made. That points at time zones or a summer-time change, not at date
+order. The desk already noted these as one-day moves (<code>desk-notes.json</code>) and still filed them under
+<code>parser</code> by tenant.</p>
+<h2>Why one ticket hid them</h2>
+<ul>
+<li>Merging on subject puts every "wrong date" report in one place, whatever the body says.</li>
+<li>Intake tags a report from the reporter's browser, not the tenant's form. The tags column above
+shows how often that guess disagrees with where the report belongs.</li>
+<li>The incident page's table gives the ticket to its biggest group and marks the rest "no ticket of
+its own". Each one has a ticket now.</li>
+</ul>
+<p class="stamp">desk ref <b>DR-1XM7-146M</b></p></main>
+<footer>Pages are written by people. Tables and charts are built from data at render time.</footer>
+</div></body></html>

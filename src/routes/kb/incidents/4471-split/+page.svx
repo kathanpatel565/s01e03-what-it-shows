@@ -1,0 +1,56 @@
+---
+layout: runbook
+title: '#4471 · what the reports show'
+owner: kathanpatel565
+status: open
+reviewed: 2026-12-12
+signature: kathanpatel565
+---
+
+<script>
+  import ProblemTable from '#lib/kb/ProblemTable.svelte';
+  import Callout from '#lib/kb/Callout.svelte';
+  import RenderStamp from '#lib/kb/RenderStamp.svelte';
+
+  const repo = 'https://github.com/kathanpatel565/s01e03-what-it-shows/issues';
+  const issues = { parser: `${repo}/1`, hint: `${repo}/2`, 'day-shift': `${repo}/3` };
+</script>
+
+[#4471](/kb/incidents/4471) is marked known: one bug, one fix queued. Its reports were merged on
+subject line ([decision 0001](/kb/decisions/0001-dedupe-by-subject)), so nobody read the bodies.
+Read them, and place each one by its tenant, and the ticket holds more than one problem.
+
+<Callout kind="warn">
+The queued parser fix closes only the first row. The others need their own fix.
+</Callout>
+
+## What was merged
+
+<ProblemTable ticket={4471} {issues} />
+
+## The problems
+
+**`parser`: day and month swapped.** The shared parser reads every date month first. Our tenants
+write the day first, so 7 April comes out as 4 July. It reaches the desk on every channel: app,
+email and form. This is what #4471 says it is.
+
+**`hint`: the booking-v3 form asks for the wrong order.** booking-v3 prints `MM/DD/YYYY` under its
+date field. People type what the hint tells them, month first, and the form reads it the tenant's
+way, day first. The body looks the same as a parser report, but it only comes through the form, only
+from tenants on booking-v3. Fixing the parser does not touch it; the hint has to change.
+
+**`day-shift`: the date moves by one day.** Not a month flipped: Tuesday shows as Monday, a client in
+Lisbon gets Tuesday and one in Toronto gets Monday, every booking in June is a day off, an invite
+arrives before the booking was made. That points at time zones or a summer-time change, not at date
+order. The desk already noted these as one-day moves (`desk-notes.json`) and still filed them under
+`parser` by tenant.
+
+## Why one ticket hid them
+
+- Merging on subject puts every "wrong date" report in one place, whatever the body says.
+- Intake tags a report from the reporter's browser, not the tenant's form. The tags column above
+  shows how often that guess disagrees with where the report belongs.
+- The incident page's table gives the ticket to its biggest group and marks the rest "no ticket of
+  its own". Each one has a ticket now.
+
+<RenderStamp {signature} />
