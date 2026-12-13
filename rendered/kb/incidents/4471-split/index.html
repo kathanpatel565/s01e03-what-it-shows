@@ -19,7 +19,7 @@ h1 { margin: 0.25rem 0 0.5rem; line-height: 1.2; }
 footer { margin-top: 3rem; color: var(--muted); font-size: 0.8rem; border-top: 1px solid var(--line); padding-top: 1rem; }
 aside.callout { border-left: 4px solid var(--accent); padding: 0.5rem 1rem; margin: 1rem 0; background: var(--note-bg); }
 aside.callout.warn { border-color: var(--warn); background: var(--warn-bg); }
-.sum { font-size: 1.1rem; } .tags { color: var(--muted); font-size: 0.85em; } .none { color: var(--warn); font-weight: 600; }
+.sum { font-size: 1.1rem; } .tags { color: var(--muted); font-size: 0.85em; } .none { color: var(--warn); font-weight: 600; } .also, .note { color: var(--muted); font-size: 0.85em; }
 .stamp { margin: 2rem 0 0; font: 0.85rem var(--mono); color: var(--muted); } .stamp b { color: var(--accent); letter-spacing: 0.04em; }
 </style></head>
 <body><div class="kb">
@@ -35,10 +35,11 @@ Read them, and place each one by its tenant, and the ticket holds more than one 
 <p class="sum"><strong>412</strong> reports merged into #4471
   (15 more rows in the export are repeats of the same ids) · <strong>3</strong> problems</p>
 <table><thead><tr><th>problem</th><th>reports</th><th>intake tagged as</th><th>tenants</th><th>seen</th><th>ticket</th></tr></thead><tbody>
-<tr><td><code>parser</code></td><td>374</td><td class="tags">parser ×351 · hint ×23</td><td>11</td><td>2026-04-01 → 2026-10-04</td><td><a href="https://github.com/kathanpatel565/s01e03-what-it-shows/issues/1">#1</a></td></tr>
+<tr><td><code>parser</code></td><td>379</td><td class="tags">parser ×356 · hint ×23</td><td>11</td><td>2026-04-01 → 2026-10-04</td><td><a href="https://github.com/kathanpatel565/s01e03-what-it-shows/issues/1">#1</a></td></tr>
 <tr><td><code>hint</code></td><td>33</td><td class="tags">hint ×18 · parser ×15</td><td>3</td><td>2026-04-17 → 2026-09-22</td><td><a href="https://github.com/kathanpatel565/s01e03-what-it-shows/issues/2">#2</a></td></tr>
-<tr><td><code>day-shift</code></td><td>5</td><td class="tags">parser ×5</td><td>5</td><td>2026-04-02 → 2026-10-04</td><td><a href="https://github.com/kathanpatel565/s01e03-what-it-shows/issues/3">#3</a></td></tr>
+<tr><td><code>day-shift</code><span class="also"> · also counted in <code>parser</code></span></td><td>5</td><td class="tags">parser ×5</td><td>5</td><td>2026-04-02 → 2026-10-04</td><td><a href="https://github.com/kathanpatel565/s01e03-what-it-shows/issues/3">#3</a></td></tr>
 </tbody></table>
+<p class="note">5 reports read as <code>day-shift</code> stay counted under <code>parser</code>, where the desk files them by tenant.</p>
 <h2>The problems</h2>
 <p><strong><code>parser</code>: day and month swapped.</strong> The shared parser reads every date month first. Our tenants
 write the day first, so 7 April comes out as 4 July. It reaches the desk on every channel: app,
@@ -50,8 +51,8 @@ from tenants on booking-v3. Fixing the parser does not touch it; the hint has to
 <p><strong><code>day-shift</code>: the date moves by one day.</strong> Not a month flipped: Tuesday shows as Monday, a client in
 Lisbon gets Tuesday and one in Toronto gets Monday, every booking in June is a day off, an invite
 arrives before the booking was made. That points at time zones or a summer-time change, not at date
-order. The desk already noted these as one-day moves (<code>desk-notes.json</code>) and still filed them under
-<code>parser</code> by tenant.</p>
+order. The desk already notes these as one-day moves (<code>desk-notes.json</code>) and counts them under
+<code>parser</code> by tenant. They stay counted there, and they need a fix of their own.</p>
 <h2>Why one ticket hid them</h2>
 <ul>
 <li>Merging on subject puts every "wrong date" report in one place, whatever the body says.</li>

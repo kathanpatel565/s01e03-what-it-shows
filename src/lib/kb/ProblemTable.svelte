@@ -32,7 +32,7 @@
   <tbody>
     {#each groups as g (g.problem)}
       <tr>
-        <td><code>{g.problem}</code></td>
+        <td><code>{g.problem}</code>{#if g.alsoIn}<span class="also"> · also counted in <code>{g.alsoIn}</code></span>{/if}</td>
         <td>{g.reports.length}</td>
         <td class="tags">{tags(g)}</td>
         <td>{g.tenants}</td>
@@ -45,8 +45,15 @@
   </tbody>
 </table>
 
+{#each groups as g (g.problem)}
+  {#if g.alsoIn}
+    <p class="note">{g.reports.length} reports read as <code>{g.problem}</code> stay counted under <code>{g.alsoIn}</code>, where the desk files them by tenant.</p>
+  {/if}
+{/each}
+
 <style>
   .sum { font-size: 1.1rem; }
   .tags { color: var(--muted); font-size: 0.85em; }
   .none { color: var(--warn); font-weight: 600; }
+  .also, .note { color: var(--muted); font-size: 0.85em; }
 </style>

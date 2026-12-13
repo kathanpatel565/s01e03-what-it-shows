@@ -42,8 +42,8 @@ from tenants on booking-v3. Fixing the parser does not touch it; the hint has to
 **`day-shift`: the date moves by one day.** Not a month flipped: Tuesday shows as Monday, a client in
 Lisbon gets Tuesday and one in Toronto gets Monday, every booking in June is a day off, an invite
 arrives before the booking was made. That points at time zones or a summer-time change, not at date
-order. The desk already noted these as one-day moves (`desk-notes.json`) and still filed them under
-`parser` by tenant.
+order. The desk already notes these as one-day moves (`desk-notes.json`) and counts them under
+`parser` by tenant. They stay counted there, and they need a fix of their own.
 
 ## Why one ticket hid them
 

@@ -1,15 +1,10 @@
-// What a report shows, not only where it came from. causes.ts places a report by tenant and channel;
-// the desk's one-day moves (desk-notes.json) show a date shifted by a day, not a month flipped, so
-// they are a problem of their own.
+// What a report shows, not only where it came from. Counts follow the desk's view (causes.ts, by
+// tenant and channel). The desk's one-day moves (desk-notes.json) show a date shifted by a day, not a
+// month flipped: a problem of their own, still counted where the desk files them.
 import notes from '#lib/data/desk-notes.json';
-import { causeOf, type Report, type Tenant } from '#lib/kb/causes';
+import { groupByCause, type Report, type Tenant } from '#lib/kb/causes';
 
 export type Problem = 'parser' | 'hint' | 'day-shift' | 'unplaced';
-
-export function problemOf(r: Report, t: Tenant | undefined): Problem {
-  if (notes.oneDayMove.includes(r.id)) return 'day-shift';
-  return causeOf(r, t) ?? 'unplaced';
-}
 
 export type ProblemGroup = {
   problem: Problem;
@@ -19,25 +14,15 @@ export type ProblemGroup = {
   tenants: number;
   firstSeen: string;
   lastSeen: string;
+  // The cause group these reports are also counted in, if any.
+  alsoIn: Problem | null;
 };
 
 export function groupByProblem(reports: Report[], tenantOf: (r: Report) => Tenant | undefined): ProblemGroup[] {
-  const byProblem = new Map<Problem, Report[]>();
-  for (const r of reports) {
-    const p = problemOf(r, tenantOf(r));
-    byProblem.set(p, [...(byProblem.get(p) ?? []), r]);
-  }
-  return [...byProblem.entries()]
-    .map(([problem, rs]) => {
-      const days = rs.map((r) => r.receivedAt.slice(0, 10)).sort();
-      return {
-        problem,
-        reports: rs,
-        taggedAs: rs.reduce<Record<string, number>>((n, r) => ({ ...n, [r.meta.intakeTag]: (n[r.meta.intakeTag] ?? 0) + 1 }), {}),
-        tenants: new Set(rs.map((r) => r.tenant)).size,
-        firstSeen: days[0],
-        lastSeen: days[days.length - 1],
-      };
-    })
-    .sort((a, b) => b.reports.length - a.reports.length);
+  const groups: ProblemGroup[] = groupByCause(reports, tenantOf).map((g) => ({ ...g, problem: g.cause, alsoIn: null }));
+  const moved = reports.filter((r) => notes.oneDayMove.includes(r.id));
+  if (!moved.length) return groups;
+  const [shift] = groupByCause(moved, () => undefined);
+  const filedIn = groups.filter((g) => g.reports.some((r) => notes.oneDayMove.includes(r.id))).map((g) => g.problem);
+  return [...groups, { ...shift, problem: 'day-shift', alsoIn: filedIn.length === 1 ? filedIn[0] : null }];
 }
