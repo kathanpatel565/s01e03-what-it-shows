@@ -4,7 +4,7 @@ title: '#4471 · what the reports show'
 owner: kathanpatel565
 status: open
 reviewed: 2026-12-12
-signature: kathanpatel565
+signature: v1.eyJzdWIiOiIyMzIzIiwiYXVkIjoiY2hhbGxlbmdlOndoYXQtaXQtc2hvd3MiLCJpYXQiOjE3OTcxMjIxMTAsImV4cCI6MTc5NzIwODUxMH0.YhviKtlxSd7icueTyDkbCew6f_zLkt6-CXS8EoWC_PI
 ---
 
 <script>
@@ -16,12 +16,13 @@ signature: kathanpatel565
   const issues = { parser: `${repo}/1`, hint: `${repo}/2`, 'day-shift': `${repo}/3` };
 </script>
 
-[#4471](/kb/incidents/4471) is marked known: one bug, one fix queued. Its reports were merged on
+[#4471](/kb/incidents/4471) was marked known: one bug, one fix queued. Its reports were merged on
 subject line ([decision 0001](/kb/decisions/0001-dedupe-by-subject)), so nobody read the bodies.
 Read them, and place each one by its tenant, and the ticket holds more than one problem.
 
 <Callout kind="warn">
-The queued parser fix closes only the first row. The others need their own fix.
+Engineering closed #4471 on 5 October: `parser` fixed, `hint` won't fix (booking-v3 form retired).
+Nothing was done for `day-shift`. Its ticket stays open.
 </Callout>
 
 ## What was merged
